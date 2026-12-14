@@ -1,8 +1,23 @@
 #include <iostream>
+#include <fstream>
+#include <string>
 using namespace std;
 
-int main()
-{
-    cout << "Hello World";
-    return 0;
-}
+const int total_halls = 3;
+const int total_slots = 4;
+const int total_professors = 100;
+
+int professor_ids[total_professors];
+string professor_names[total_professors];
+string professor_passwords[total_professors];
+int professorCount = 0;
+
+string hall_names[total_halls] = {
+    "Hall A", "Hall B", "Hall C"};
+
+int hall_capacity[total_halls] = {100, 80, 60};
+
+string slot_times[total_slots] = {
+    "8:30", "10:00", "11:30", "1:00"};
+
+int booking[total_halls][total_slots];
