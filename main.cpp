@@ -116,6 +116,44 @@ void bookHall(int professorIndex)
     cout << "Time: " << slot_times[slot] << endl;
 }
 
+int findFreeSlot(int hall, int slot)
+{
+    if (slot >= total_slots)
+    {
+        return -1;
+    }
+
+    if (booking[hall][slot] != -1)
+    {
+        return findFreeSlot(hall, slot + 1);
+    }
+
+    return slot;
+}
+
+int findFreeSlotInNewHall(int hall, int slot, int result[])
+{
+    if (hall >= total_halls)
+    {
+        result[0] = -1;
+        result[1] = -1;
+        return -1;
+    }
+    if (slot >= total_slots)
+    {
+        return findFreeSlotInNewHall(hall + 1, 0, result);
+    }
+
+    if (booking[hall][slot] != -1)
+    {
+        return findFreeSlotInNewHall(hall, slot + 1, result);
+    }
+    result[0] = hall;
+    result[1] = slot;
+
+    return 1;
+}
+
 int main()
 {
     return 0;
