@@ -7,7 +7,9 @@ const int totalHalls = 4;
 const int totalTimeSlots = 8;
 const int maxProfessors = 100;
 
-string hallNames[totalHalls] = { "Hall A", "Hall B", "Hall C", "Hall D" };
+string hallNames[totalHalls] = {
+    "Hall A", "Hall B", "Hall C", "Hall D"
+};
 
 string timeSlots[totalTimeSlots] = {
     "8:00-8:50",
@@ -20,14 +22,20 @@ string timeSlots[totalTimeSlots] = {
     "4:30-5:20"
 };
 
-int professorIDs[maxProfessors] = {101, 102, 103 };
-string professorNames[maxProfessors] = {"Ali", "Ahmed", "Sara"};
+int professorIDs[maxProfessors] = {
+    101, 102, 103
+};
+
+string professorNames[maxProfessors] = {
+    "Ali", "Ahmed", "Sara"
+};
 
 int professorCount = 3;
 
 int booking[totalHalls][totalTimeSlots];
 
-int main()
+
+void initializeBookings()
 {
     for (int i = 0; i < totalHalls; i++)
     {
@@ -41,8 +49,57 @@ int main()
     booking[1][2] = 1;
     booking[2][0] = 2;
     booking[3][4] = 0;
+}
 
-    cout << "Hall booking data initialized successfully.\n";
+
+void displayTimetable()
+{
+    cout << "\n\nUNIVERSITY HALL TIMETABLE\n\n";
+
+    cout << "Hall       ";
+
+    for (int j = 0; j < totalTimeSlots; j++)
+    {
+        cout << timeSlots[j] << "     ";
+    }
+
+    cout << "\n";
+
+    for (int i = 0; i < totalHalls; i++)
+    {
+        cout << hallNames[i] << "     ";
+
+        for (int j = 0; j < totalTimeSlots; j++)
+        {
+            if (booking[i][j] == -1)
+            {
+                cout << "FREE       ";
+            }
+            else
+            {
+                int profIndex = booking[i][j];
+
+                if (profIndex >= 0 && profIndex < professorCount)
+                {
+                    cout << professorIDs[profIndex] << "         ";
+                }
+                else
+                {
+                    cout << "Invalid booking ";
+                }
+            }
+        }
+
+        cout << "\n";
+    }
+}
+
+
+int main()
+{
+    initializeBookings();
+
+    displayTimetable();
 
     return 0;
 }
