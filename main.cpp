@@ -49,6 +49,25 @@ bool checkProfessorConflict(int professorIndex, int slot)
     return false;
 }
 
+void saveBookings()
+{
+    ofstream file("bookings.txt");
+    if (!file)
+    {
+        cout << "Error opening bookings.txt!" << endl;
+        return;
+    }
+    for (int i = 0; i < total_halls; i++)
+        for (int j = 0; j < total_slots; j++)
+        {
+            file << booking[i][j] << " ";
+            file << endl;
+        }
+    file.close();
+
+    cout << "Bookings saved successfully!" << endl;
+}
+
 void bookHall(int professorIndex)
 {
     int hall, slot;
@@ -109,6 +128,8 @@ void bookHall(int professorIndex)
     }
 
     booking[hall][slot] = professorIndex;
+    saveBookings();
+
     cout << endl;
     cout << "Booking Successful!" << endl;
     cout << "Professor: " << professor_names[professorIndex] << endl;
@@ -154,7 +175,36 @@ int findFreeSlotInNewHall(int hall, int slot, int result[])
     return 1;
 }
 
+void loadBookings()
+{
+    ifstream file("bookings.txt");
+    if (!file)
+    {
+        cout << "No previous bookings found." << endl;
+        initializeHalls();
+        return;
+    }
+    for (int i = 0; i < total_halls; i++)
+    {
+        for (int j = 0; j < total_slots; j++)
+        {
+            file >> booking[i][j];
+
+            if (file.fail())
+            {
+                cout << "Error reading booking data!" << endl;
+                file.close();
+                initializeHalls();
+                return;
+            }
+        }
+    }
+    file.close();
+    cout << "Previous bookings loaded successfully!" << endl;
+}
+
 int main()
 {
+
     return 0;
 }
