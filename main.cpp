@@ -25,6 +25,9 @@ int booking[total_halls][total_slots];
 
 // functions for booking.
 
+void saveBookings();
+void AppendHistory(int professorIndex, int Hall, int Slot, string action);
+
 void initializeHalls()
 {
     for (int i = 0; i < total_halls; i++)
@@ -129,6 +132,7 @@ void bookHall(int professorIndex)
 
     booking[hall][slot] = professorIndex;
     saveBookings();
+    AppendHistory(professorIndex, hall, slot, "Booked");
 
     cout << endl;
     cout << "Booking Successful!" << endl;
@@ -151,8 +155,7 @@ int findFreeSlot(int hall, int slot)
 
     return slot;
 }
-
-int findFreeSlotInNewHall(int hall, int slot, int result[])
+int findFreeSlotInNewHall(int hall, int slot, int professorIndex, int result[])
 {
     if (hall >= total_halls)
     {
@@ -160,15 +163,18 @@ int findFreeSlotInNewHall(int hall, int slot, int result[])
         result[1] = -1;
         return -1;
     }
+
     if (slot >= total_slots)
     {
-        return findFreeSlotInNewHall(hall + 1, 0, result);
+        return findFreeSlotInNewHall(hall + 1, 0, professorIndex, result);
     }
 
-    if (booking[hall][slot] != -1)
+    if (booking[hall][slot] != -1 ||
+        checkProfessorConflict(professorIndex, slot))
     {
-        return findFreeSlotInNewHall(hall, slot + 1, result);
+        return findFreeSlotInNewHall(hall, slot + 1, professorIndex, result);
     }
+
     result[0] = hall;
     result[1] = slot;
 
