@@ -94,12 +94,38 @@ void displayTimetable()
     }
 }
 
+void displayAllBookings()
+{
+    cout << "\n\nALL HALL BOOKINGS\n\n";
+
+    for (int i = 0; i < totalHalls; i++)
+    {
+        for (int j = 0; j < totalTimeSlots; j++)
+        {
+            if (booking[i][j] != -1)
+            {
+                int profIndex = booking[i][j];
+
+                if (profIndex >= 0 && profIndex < professorCount)
+                {
+                    cout << "Hall: " << hallNames[i] << endl;
+                    cout << "Time: " << timeSlots[j] << endl;
+                    cout << "Professor: " << professorNames[profIndex] << endl;
+                    cout << "Professor ID: " << professorIDs[profIndex] << endl;
+                    cout << "--------------------------" << endl;
+                }
+            }
+        }
+    }
+}
 
 int main()
 {
     initializeBookings();
 
     displayTimetable();
+
+    displayAllBookings();
 
     return 0;
 }
