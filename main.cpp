@@ -58,8 +58,9 @@ void CancelmyBooking(int ProfessorID){
                 if(choice == 'y' || choice == 'Y'){
                     cout<<"\nCancelling Booking....";
                     booking[i][j] = -1; //Make booking free
-                    saveBooking();
+                    saveBookings();
                     cout<<"\nCancelled!\n";
+                    AppendHistory(ProfessorID, i, j, "Cancelled");
                 }
                 flag = 1;
             }
@@ -71,6 +72,8 @@ void CancelmyBooking(int ProfessorID){
 }
 
 void IsHallFree(int Hall, int Slot){
+    Hall--;
+    Slot--;
     if(booking[Hall][Slot] == -1){
         cout<<"\nHall is free!\n";
     }else{
@@ -98,6 +101,7 @@ void AppendHistory(int professorID, int Hall, int Slot, string action){
     ofstream file("history.txt", ios::app); //Opening in append mode, so it doesnt create a new file with same name
     if(!file){
         cout<<"\nError Opening File\n";
+        return;
     }
     file<<"Professor ID: "<<professor_ids[professorID];
     file<<"| Name: "<<professor_names[professorID];
@@ -125,16 +129,18 @@ void AdminCancel(){
     }
     if(booking[Hall-1][Slot-1] != -1){
         cout<<"\nBooking Found!";
-        cout<<"\nWould you like to cancel? (y/n)";
+        cout<<"\nWould you like to cancel? (y/n)"; cin>>choice;
         do{ //Invalid choice
             if(choice != 'y' && choice != 'Y' && choice != 'n' && choice != 'N'){
             cout<<"\nError, Input correct value: "; cin>>choice;
             }
         }while(choice != 'y' && choice != 'Y' && choice != 'n' && choice != 'N');
         if(choice == 'y' || choice == 'Y'){
+            int professorIndex = booking[Hall-1][Slot-1];
             booking[Hall-1][Slot-1] = -1;
-            saveBooking();
+            saveBookings();
             cout<<"\nBooking Removed";
+            AppendHistory(professorIndex, Hall-1, Slot-1, "Cancelled");
         }
     }else{
         cout<<"\nNo Booking found under that given hall and time slot";
