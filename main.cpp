@@ -6,11 +6,12 @@ using namespace std;
 const int total_halls = 3;
 const int total_slots = 4;
 const int total_professors = 100;
+const string adminPassword = "admin123";
 
 int professor_ids[total_professors];
 string professor_names[total_professors];
 string professor_passwords[total_professors];
-int professorCount = 0;
+int professor_count = 0;
 
 string hall_names[total_halls] = {
     "Hall A", "Hall B", "Hall C"};
@@ -208,6 +209,448 @@ void loadBookings()
     cout << "Previous bookings loaded successfully!" << endl;
 }
 // the end
+
+// irtaza authentication fucntions
+
+int loginProfessor()
+{
+    int id;
+    string password;
+    cout << "Enter ID to login: ";
+    while (!(cin >> id))
+    {
+        cout << "Invalid ID! Enter numbers only: ";
+        cin.clear();
+        cin.ignore(1000, '\n');
+    }
+    cout << "Enter password to login: ";
+    cin >> password;
+    for (int i = 0; i <= professor_count - 1; i++)
+    {
+        if (password == professor_passwords[i] && id == professor_ids[i])
+        {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+bool loginAdmin()
+{
+    string admin_password;
+    cout << "Enter password: ";
+    cin >> admin_password;
+    if (admin_password == adminPassword)
+    {
+        return true;
+    }
+    return false;
+}
+
+int searchProfessor(int *IDptr, string *Passwordptr, string *Nameptr, int id, string password, string name)
+{
+    for (int i = 0; i < professor_count; i++)
+    {
+        if (*(IDptr + i) == id && *(Passwordptr + i) == password && *(Nameptr + i) == name)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void addProfessor()
+{
+    int id;
+    string password, name;
+    if (professor_count >= total_professors)
+    {
+        cout << "ERROR: Maximum number of professor reached";
+        return;
+    }
+    else
+    {
+        // cout << "Enter professor name: ";
+        // cin >> name;
+        // cout << "enter professor password: ";
+        // cin >> password;
+        // cout << "enter professor id: ";
+        // cin >> id;
+
+        cout << "Enter professor name: ";
+        cin.ignore(1000, '\n');
+
+        do
+        {
+            getline(cin, name);
+            if (name.empty())
+                cout << "Name cannot be empty. Enter again: ";
+
+        } while (name.empty());
+
+        cout << "Enter professor password: ";
+        cin >> password;
+
+        cout << "Enter professor ID: ";
+
+        while (!(cin >> id))
+        {
+            cout << "Invalid ID! Enter numbers only: ";
+            cin.clear();
+            cin.ignore(1000, '\n');
+        }
+
+        for (int i = 0; i <= professor_count - 1; i++)
+        {
+            if (professor_ids[i] == id)
+            {
+                cout << "id already present,cannot use inputted id";
+                return;
+            }
+        }
+        professor_names[professor_count] = name;
+        professor_passwords[professor_count] = password;
+        professor_ids[professor_count] = id;
+        professor_count++;
+        saveProfessor();
+    }
+}
+
+void removeProfessor()
+{
+    if (professor_count <= 0)
+    {
+        cout << "ERROR: No professors left to remove";
+        return;
+    }
+    else
+    {
+        string password, name;
+        int id;
+        cout << "Enter professor name: ";
+        cin.ignore(1000, '\n');
+
+        do
+        {
+            getline(cin, name);
+
+            if (name.empty())
+                cout << "Name cannot be empty. Enter again: ";
+
+        } while (name.empty());
+
+        cout << "Enter professor ID: ";
+
+        while (!(cin >> id))
+        {
+            cout << "Invalid ID! Enter numbers only: ";
+            cin.clear();
+            cin.ignore(1000, '\n');
+        }
+
+        int removedIndex = -1;
+        for (int i = 0; i < professor_count; i++)
+        {
+            if (name == professor_names[i] && id == professor_ids[i])
+            {
+                removedIndex = i;
+                break;
+            }
+        }
+        if (removedIndex == -1)
+        {
+            cout << "ERROR: cannot remove";
+            return;
+        }
+
+        for (int j = removedIndex; j < professor_count - 1; j++)
+        {
+            professor_ids[j] = professor_ids[j + 1];
+            professor_names[j] = professor_names[j + 1];
+            professor_passwords[j] = professor_passwords[j + 1];
+        }
+        professor_count--;
+
+        // Update booking matrix before shifting professor records.
+        for (int i = 0; i < total_halls; i++)
+        {
+            for (int j = 0; j < total_slots; j++)
+            {
+                if (booking[i][j] == removedIndex)
+                {
+                    booking[i][j] = -1;
+                }
+                else if (booking[i][j] > removedIndex)
+                {
+                    booking[i][j]--;
+                }
+            }
+        }
+
+        // Shift professor records.
+        for (int j = removedIndex; j < professor_count - 1; j++)
+        {
+            professor_ids[j] = professor_ids[j + 1];
+            professor_names[j] = professor_names[j + 1];
+            professor_passwords[j] = professor_passwords[j + 1];
+        }
+        professor_count--;
+
+        saveProfessor();
+        saveBookings();
+    }
+}
+
+void displayProfessor(string *Nameptr)
+{
+    for (int i = 0; i < professor_count; i++)
+    {
+        cout << "Name: " << *(Nameptr + i) << " | ID: " << professor_ids[i] << endl;
+    }
+}
+
+void saveProfessor()
+{
+    ofstream outfile("professors.txt");
+    if (outfile.is_open())
+    {
+        for (int i = 0; i < professor_count; i++)
+        {
+            outfile << professor_ids[i] << " ";
+            outfile << professor_names[i] << " ";
+            outfile << professor_passwords[i] << endl;
+        }
+    }
+    outfile.close();
+}
+
+void loadProfessor()
+{
+    int id;
+    string name, password;
+    professor_count = 0;
+    ifstream infile("professors.txt");
+    if (!infile)
+    {
+        cout << "No previous professor records found.\n";
+        return;
+    }
+    while (professor_count < total_professors && infile >> id >> name >> password)
+    {
+        professor_ids[professor_count] = id;
+        professor_names[professor_count] = name;
+        professor_passwords[professor_count] = password;
+        professor_count++;
+    }
+    infile.close();
+}
+
+// the end
+
+// zunnoran calcellation and file handling functions
+
+void DisplaymyHalls(int ProfessorID)
+{
+    bool flag = 0;
+    cout << "\n======MY HALLS======\n";
+    for (int i = 0; i <= total_halls - 1; i++)
+    { // rows
+        for (int j = 0; j <= total_slots - 1; j++)
+        { // columns
+            if (booking[i][j] == ProfessorID)
+            {
+                cout << "\nHall: " << hall_names[i];
+                cout << "\nTime: " << slot_times[j];
+                flag = 1;
+            }
+        }
+    }
+    if (flag == 0)
+    {
+        cout << "\nNo Halls Booked";
+    }
+}
+
+void CancelmyBooking(int ProfessorID)
+{
+    char choice;
+    bool flag = false;
+    for (int i = 0; i < total_halls; i++)
+    {
+        for (int j = 0; j < total_slots; j++)
+        {
+            if (booking[i][j] == ProfessorID)
+            {
+                flag = true;
+                cout << "\nBooking found at " << hall_names[i] << " At " << slot_times[j];
+                cout << "\nWould you like to cancel (y/n)? ";
+                cin >> choice;
+                while (choice != 'y' && choice != 'Y' && choice != 'n' && choice != 'N')
+                {
+                    cout << "\nEnter correct value: ";
+                    cin >> choice;
+                }
+                if (choice == 'y' || choice == 'Y')
+                {
+                    AppendHistory(ProfessorID, i, j, "Cancelled");
+                    booking[i][j] = -1;
+                    saveBookings();
+                    cout << "\nCancelled!\n";
+                }
+                return;
+            }
+        }
+    }
+
+    if (!flag)
+    {
+        cout << "\nNo Bookings found";
+    }
+}
+
+void IsHallFree(int Hall, int Slot)
+{
+    if (Hall < 1 || Hall > total_halls || Slot < 1 || Slot > total_slots)
+    {
+        cout << "\nInvalid Hall or Slot!\n";
+        return;
+    }
+    Hall--;
+    Slot--;
+    if (booking[Hall][Slot] == -1)
+    {
+        cout << "\nHall is free!\n";
+    }
+    else
+    {
+        cout << "\nHall is occupied";
+    }
+}
+
+void displayBookingHistory()
+{
+    string line;
+    ifstream file("history.txt"); // File Name
+    if (!file)
+    {
+        cout << "\nNo History Found"; // No file created
+        return;
+    }
+    while (!file.eof())
+    { // Reads the entire file and outputs, leaves random lines if any in file
+        getline(file, line);
+        if (line == "")
+        {
+            continue;
+        }
+        cout << line << endl;
+    }
+}
+
+void AppendHistory(int professorID, int Hall, int Slot, string action)
+{
+    ofstream file("history.txt", ios::app); // Opening in append mode, so it doesnt create a new file with same name
+    if (!file)
+    {
+        cout << "\nError Opening File\n";
+        return;
+    }
+    file << "Professor ID: " << professor_ids[professorID];
+    file << "| Name: " << professor_names[professorID];
+    file << "| Hall: " << hall_names[Hall];
+    file << "| Time: " << slot_times[Slot];
+    file << "| Action: " << action;
+    file << endl;
+    file.close();
+}
+
+void AdminCancel()
+{
+    char choice;
+    int Slot, Hall;
+    cout << "\nEnter Hall (slot 1-3): ";
+    cin >> Hall;
+    while (Hall < 1 || Hall > 3)
+    { // Invalid Hall is chosen
+        cout << "\nIncorrect Hall chosen!";
+        cout << "\nEnter Hall (1-3): ";
+        cin >> Hall;
+    }
+    cout << "Enter Time Slot (slot 1-4): ";
+    cin >> Slot;
+    while (Slot < 1 || Slot > 4)
+    { // Invalid Time slot is chosen
+        cout << "\nIncorrect Time Slot chosen!";
+        cout << "\nEnter Time Slot (1-4): ";
+        cin >> Slot;
+    }
+    if (booking[Hall - 1][Slot - 1] != -1)
+    {
+        cout << "\nBooking Found!";
+        cout << "\nWould you like to cancel? (y/n)";
+        cin >> choice;
+        do
+        { // Invalid choice
+            if (choice != 'y' && choice != 'Y' && choice != 'n' && choice != 'N')
+            {
+                cout << "\nError, Input correct value: ";
+                cin >> choice;
+            }
+        } while (choice != 'y' && choice != 'Y' && choice != 'n' && choice != 'N');
+        if (choice == 'y' || choice == 'Y')
+        {
+            int professorIndex = booking[Hall - 1][Slot - 1];
+            booking[Hall - 1][Slot - 1] = -1;
+            saveBookings();
+            cout << "\nBooking Removed";
+            AppendHistory(professorIndex, Hall - 1, Slot - 1, "Cancelled");
+        }
+    }
+    else
+    {
+        cout << "\nNo Booking found under that given hall and time slot";
+    }
+}
+
+bool MeetsCapacity(const int *hallcapacities, int hall, int minimumCapacity)
+{
+    if (*(hallcapacities + hall) >= minimumCapacity)
+    {
+        return 1; // Sufficient Space
+    }
+    else
+    {
+        return 0; // Not enough space required
+    }
+}
+
+void SearchFreeHalls()
+{
+    int count = 0;
+    cout << "\n======FREE HALLS======";
+    for (int i = 0; i <= total_halls - 1; i++)
+    {
+        for (int j = 0; j <= total_slots - 1; j++)
+        {
+            if (booking[i][j] == -1)
+            {
+                cout << hall_names[i];
+                cout << "| " << slot_times[j] << endl;
+                count++;
+            }
+        }
+    }
+    if (count == 0)
+    {
+        cout << "\nNo free halls!";
+    }
+    else
+    {
+        cout << "\nTotal free halls: " << count;
+    }
+}
+
 int main()
 {
 
