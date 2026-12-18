@@ -25,53 +25,63 @@ string slot_times[total_slots] = {
 int booking[total_halls][total_slots];
 
 
-void DisplaymyHalls(int ProfessorID){
+void DisplaymyHalls(int ProfessorID)
+{
     bool flag = 0;
-    cout<<"\n======MY HALLS======\n";
-    for(int i = 0; i <= total_halls - 1; i++){ //rows
-        for(int j = 0; j <= total_slots - 1; j++){ //columns
-            if(booking[i][j] == ProfessorID){
-                cout<<"\nHall: "<<hall_names[i];
-                cout<<"\nTime: "<<slot_times[j];
+    cout << "\n======MY HALLS======\n";
+    for (int i = 0; i <= total_halls - 1; i++)
+    { // rows
+        for (int j = 0; j <= total_slots - 1; j++)
+        { // columns
+            if (booking[i][j] == ProfessorID)
+            {
+                cout << "\nHall: " << hall_names[i];
+                cout << "\nTime: " << slot_times[j];
                 flag = 1;
             }
         }
     }
-    if(flag == 0){
-        cout<<"\nNo Halls Booked";
+    if (flag == 0)
+    {
+        cout << "\nNo Halls Booked";
     }
 }
 
 void CancelmyBooking(int ProfessorID){
-    char choice; // yes or no
-    bool flag = 0;
-    for(int i = 0; i <= total_halls - 1; i++){ //rows
-        for(int j = 0; j <= total_slots - 1; j++){ // columns
-            if(booking[i][j] == ProfessorID){
-               cout<<"\nBooking found at "<<hall_names[i]<<" At "<<slot_times[j];
-               cout<<"\nWould you like to cancel (y/n)?"; cin>>choice;
-               do{ //Invalid choice
-                    if(choice != 'y' && choice != 'Y' && choice != 'n' && choice != 'N'){
-                        cout<<"\nError, Input correct value: "; cin>>choice;
-                    }
-                }while(choice != 'y' && choice != 'Y' && choice != 'n' && choice != 'N');
-                if(choice == 'y' || choice == 'Y'){
-                    cout<<"\nCancelling Booking....";
-                    booking[i][j] = -1; //Make booking free
-                    saveBookings();
-                    cout<<"\nCancelled!\n";
-                    AppendHistory(ProfessorID, i, j, "Cancelled");
+    char choice;
+    bool flag = false;
+    for (int i = 0; i < total_halls; i++){
+        for (int j = 0; j < total_slots; j++){
+            if (booking[i][j] == ProfessorID){
+                flag = true;
+                cout<<"\nBooking found at "<<hall_names[i]<<" At "<<slot_times[j];
+                cout<<"\nWould you like to cancel (y/n)? ";
+                cin>>choice;
+                while (choice != 'y' && choice != 'Y' && choice != 'n' && choice != 'N'){
+                    cout<<"\nEnter correct value: ";
+                    cin>>choice;
                 }
-                flag = 1;
+                if (choice == 'y' || choice == 'Y'){
+                    AppendHistory(ProfessorID, i, j, "Cancelled");
+                    booking[i][j] = -1;
+                    saveBookings();
+                    cout << "\nCancelled!\n";
+                }
+                return;
             }
         }
     }
-    if(flag == 0){
+
+    if (!flag){
         cout<<"\nNo Bookings found";
     }
 }
 
 void IsHallFree(int Hall, int Slot){
+    if(Hall < 1 || Hall > total_halls || Slot < 1 || Slot > total_slots){
+        cout<<"\nInvalid Hall or Slot!\n";
+        return;
+    }
     Hall--;
     Slot--;
     if(booking[Hall][Slot] == -1){
