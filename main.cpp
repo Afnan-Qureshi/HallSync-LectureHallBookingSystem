@@ -271,13 +271,6 @@ void addProfessor()
     }
     else
     {
-        // cout << "Enter professor name: ";
-        // cin >> name;
-        // cout << "enter professor password: ";
-        // cin >> password;
-        // cout << "enter professor id: ";
-        // cin >> id;
-
         cout << "Enter professor name: ";
         cin.ignore(1000, '\n');
 
