@@ -24,8 +24,8 @@ string slot_times[total_slots] = {
 int booking[total_halls][total_slots];
 
 // functions for booking.
-
 void saveBookings();
+void saveProfessor();
 void AppendHistory(int professorIndex, int Hall, int Slot, string action);
 
 void initializeHalls()
