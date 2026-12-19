@@ -249,8 +249,295 @@ void loadBookings()
     cout << "Previous bookings loaded successfully!" << endl;
 }
 
+// haseeb display code 
+void initializeBookings()
+{
+    initializeHalls(); // initializing the booking grid.
+}
+
+void displayTimetable()
+{
+    cout << "\n\nUNIVERSITY HALL TIMETABLE\n\n";
+    cout << "Hall       ";
+    // print top row time slots
+    for (int j = 0; j < total_slots; j++)
+    {
+        cout << slot_times[j] << "     ";
+    }
+    cout << "\n";
+
+    // outer loop for halls
+    for (int i = 0; i < total_halls; i++)
+    {
+        cout << hall_names[i] << "     ";
+        for (int j = 0; j < total_slots; j++)
+        {
+            if (booking[i][j] == -1)
+            { //-1 means free
+                cout << "FREE       ";
+            }
+            else
+            {
+                int profIndex = booking[i][j];
+                // check if index is valid
+                if (profIndex >= 0 && profIndex < professor_count)
+                {
+                    cout << professor_ids[profIndex] << "         ";
+                }
+                else
+                {
+                    cout << "Invalid booking ";
+                }
+            }
+        }
+        cout << "\n";
+    }
+}
+
+void displayAllBookings()
+{
+    cout << "\n\nALL HALL BOOKINGS\n\n";
+    // loop thru everything, skip empty
+    for (int i = 0; i < total_halls; i++)
+    {
+        for (int j = 0; j < total_slots; j++)
+        {
+            if (booking[i][j] != -1)
+            {
+                int profIndex = booking[i][j];
+                if (profIndex >= 0 && profIndex < professor_count)
+                { // make sure prof exists.
+                    cout << "Hall: " << hall_names[i] << "\n";
+                    cout << "Time: " << slot_times[j] << endl;
+                    cout << "Professor: " << professor_names[profIndex] << "\n";
+                    cout << "Professor ID: " << professor_ids[profIndex] << endl;
+                    cout << "--------------------------\n";
+                }
+            }
+        }
+    }
+}
+
+
+
+/// menu display for the program
+
+void adminMenu()
+{
+    int choice;
+
+    do
+    {
+        cout << "\n========== ADMIN MENU ==========\n";
+        cout << "1. Add Professor\n";
+        cout << "2. Remove Professor\n";
+        cout << "3. Display All Professors\n";
+        cout << "4. Display Hall Timetable\n";
+        cout << "5. Display All Bookings\n";
+        cout << "6. Search Free Halls\n";
+        cout << "7. Cancel Any Booking\n";
+        cout << "8. View Booking History\n";
+        cout << "9. Check Hall Availability\n";
+        cout << "0. Logout\n";
+
+        cout << "\nEnter your choice: ";
+
+        while (!(cin >> choice))
+        {
+            cout << "Invalid input! Enter numbers only: ";
+            cin.clear();
+            cin.ignore(1000, '\n');
+        }
+
+        switch (choice)
+        {
+        case 1:
+            addProfessor();
+            break;
+
+        case 2:
+            removeProfessor();
+            break;
+
+        case 3:
+            displayProfessor(professor_names);
+            break;
+
+        case 4:
+            displayTimetable();
+            break;
+
+        case 5:
+            displayAllBookings();
+            break;
+
+        case 6:
+            SearchFreeHalls();
+            break;
+
+        case 7:
+            AdminCancel();
+            break;
+
+        case 8:
+            displayBookingHistory();
+            break;
+
+        case 9:
+        {
+            int hall, slot;
+
+            cout << "\nEnter Hall No (1-3): ";
+
+            while (!(cin >> hall))
+            {
+                cout << "Invalid input! Enter numbers only: ";
+                cin.clear();
+                cin.ignore(1000, '\n');
+            }
+            cout << "\nEnter Slot No : ";
+
+            while (!(cin >> slot))
+            {
+                cout << "Invalid input! Enter numbers only: ";
+                cin.clear();
+                cin.ignore(1000, '\n');
+            }
+
+            IsHallFree(hall, slot);
+            break;
+        }
+
+        case 0:
+            cout << "\nAdmin logged out.\n";
+            break;
+
+        default:
+            cout << "\nInvalid choice! Try again.\n";
+        }
+
+    } while (choice != 0);
+}
+
+void professorMenu(int professorIndex)
+{
+    int choice;
+
+    do
+    {
+        cout << "\n========== PROFESSOR MENU ==========\n";
+        cout << "1. Book a Hall\n";
+        cout << "2. View My Bookings\n";
+        cout << "3. Cancel My Booking\n";
+        cout << "4. View Hall Timetable\n";
+        cout << "5. Search Free Halls\n";
+        cout << "0. Logout\n";
+
+        cout << "\nEnter your choice: ";
+
+        while (!(cin >> choice))
+        {
+            cout << "Invalid input! Enter numbers only: ";
+            cin.clear();
+            cin.ignore(1000, '\n');
+        }
+
+        switch (choice)
+        {
+        case 1:
+            bookHall(professorIndex);
+            break;
+
+        case 2:
+            DisplaymyHalls(professorIndex);
+            break;
+
+        case 3:
+            CancelmyBooking(professorIndex);
+            break;
+
+        case 4:
+            displayTimetable();
+            break;
+
+        case 5:
+            SearchFreeHalls();
+            break;
+
+        case 0:
+            cout << "\nProfessor logged out.\n";
+            break;
+
+        default:
+            cout << "\nInvalid choice! Try again.\n";
+        }
+
+    } while (choice != 0);
+}
+
+
 int main()
 {
+    int choice;
+
+    do
+    {
+        cout << "\n====================================\n";
+        cout << "       HALLSYNC BOOKING SYSTEM\n";
+        cout << "====================================\n";
+
+        cout << "1. Admin Login\n";
+        cout << "2. Professor Login\n";
+        cout << "0. Exit Program\n";
+        cout << "\nEnter Your choice:  ";
+
+        while (!(cin >> choice))
+        {
+            cout << "Invalid input! Enter numbers only: ";
+            cin.clear();
+            cin.ignore(1000, '\n');
+        }
+
+        switch (choice)
+        {
+        case 1:
+            if (loginAdmin())
+            {
+                cout << "\nAdmin Login Successful!\n";
+                adminMenu();
+            }
+            else
+            {
+                cout << "\nIncorrect Admin Password!\n";
+            }
+            break;
+
+        case 2:
+        {
+            int professorIndex = loginProfessor();
+
+            if (professorIndex != -1)
+            {
+                cout << "\nProfessor Login Successful!\n";
+                cout << "Welcome, " << professor_names[professorIndex] << "!\n";
+                professorMenu(professorIndex);
+            }
+            else
+            {
+                cout << "\nInvalid ID or Password!\n";
+            }
+            break;
+        }
+
+        case 0:
+            cout << "\nThank you for using HallSync!\n";
+            break;
+
+        default:
+            cout << "\nInvalid choice! Try again.\n";
+        }
+
+    } while (choice != 0);
 
     return 0;
 }
