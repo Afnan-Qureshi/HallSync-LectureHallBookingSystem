@@ -6,6 +6,13 @@ using namespace std;
 const int total_halls = 3;
 const int total_slots = 4;
 const int total_professors = 100;
+#include <string>
+using namespace std;
+
+const int total_halls = 3;
+const int total_slots = 4;
+const int total_professors = 100;
+const string adminPassword = "admin123";
 
 int professor_ids[total_professors];
 string professor_names[total_professors];
@@ -25,25 +32,20 @@ string slot_times[total_slots] = {
 int booking[total_halls][total_slots];
 
 
-void DisplaymyHalls(int ProfessorID)
-{
+void DisplaymyHalls(int ProfessorID){
     bool flag = 0;
-    cout << "\n======MY HALLS======\n";
-    for (int i = 0; i <= total_halls - 1; i++)
-    { // rows
-        for (int j = 0; j <= total_slots - 1; j++)
-        { // columns
-            if (booking[i][j] == ProfessorID)
-            {
-                cout << "\nHall: " << hall_names[i];
-                cout << "\nTime: " << slot_times[j];
+    cout<<"\n======MY HALLS======\n";
+    for (int i = 0; i <= total_halls - 1; i++){ // rows
+        for (int j = 0; j <= total_slots - 1; j++){ // columns
+            if (booking[i][j] == ProfessorID){
+                cout<<"\nHall: "<<hall_names[i];
+                cout<<"\nTime: "<<slot_times[j];
                 flag = 1;
             }
         }
     }
-    if (flag == 0)
-    {
-        cout << "\nNo Halls Booked";
+    if (flag == 0){
+        cout<<"\nNo Halls Booked";
     }
 }
 
