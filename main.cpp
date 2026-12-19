@@ -75,6 +75,9 @@ void CancelmyBooking(int ProfessorID){
     if (!flag){
         cout<<"\nNo Bookings found";
     }
+    else{
+        cout << "\nNo booking cancelled.";
+    }
 }
 
 void IsHallFree(int Hall, int Slot){
@@ -105,6 +108,7 @@ void displayBookingHistory(){
         }
         cout<<line<<endl;
     }
+    file.close();
 }
 
 void AppendHistory(int professorID, int Hall, int Slot, string action){
