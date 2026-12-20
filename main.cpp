@@ -730,7 +730,7 @@ bool MeetsCapacity(const int *hallcapacities, int hall, int minimumCapacity)
 void SearchFreeHalls()
 {
     int count = 0;
-    cout << "\n======FREE HALLS======";
+    cout << "\n======FREE HALLS======" << endl;
     for (int i = 0; i <= total_halls - 1; i++)
     {
         for (int j = 0; j <= total_slots - 1; j++)
