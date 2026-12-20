@@ -472,6 +472,7 @@ void removeProfessor()
             {
                 if (booking[i][j] == removedIndex)
                 {
+                    AppendHistory(removedIndex, i, j, "Cancelled");
                     booking[i][j] = -1;
                 }
                 else if (booking[i][j] > removedIndex)
