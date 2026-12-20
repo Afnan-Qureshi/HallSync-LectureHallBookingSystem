@@ -855,8 +855,6 @@ void adminMenu()
 void professorMenu(int professorIndex)
 {
     int choice;
-    loadProfessor();
-    loadBookings();
 
     do
     {
@@ -914,6 +912,8 @@ int main()
 {
     int choice;
 
+    loadProfessor();
+    loadBookings();
     do
     {
         cout << "\n====================================\n";
